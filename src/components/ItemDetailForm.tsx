@@ -75,15 +75,15 @@ export function ItemDetailPage() {
             <h1 style={{margin: 0}}>{item.name}</h1>
             {item.description && (
                 <h3 style={{marginTop: "0.5rem", fontWeight: 400}}>
-                    {"description: " + item.description}
+                <strong>описание: </strong>{item.description}
                 </h3>
             )}
 
             <div className="item-details">
-                <p>Amount: {item.amount} {item.currency}</p>
+                <p>Стоимость: {item.amount} {item.currency}</p>
                 {item.linkToSite && (
                     <p>
-                        Item link:{" "}
+                        Ссылка на товар: {" "}
                         <a
                             href={item.linkToSite}
                             target="_blank"
@@ -94,9 +94,9 @@ export function ItemDetailPage() {
                         </a>
                     </p>
                 )}
-                <p>Priority: {item.priority}</p>
+                <p>Приоритет: {item.priority}</p>
                 <p>
-                    <strong>Status: {item.statusCode}</strong>
+                    <strong>Статус: {item.statusCode}</strong>
                 </p>
             </div>
 
@@ -235,7 +235,7 @@ export function ItemDetailPage() {
                 <button
                     onClick={() => navigate(`/item/${id}/edit`, {state: {item}})}
                     className="app-button full-width">
-                    edit ✎
+                    редактировать ✎
                 </button>
             )}
 
@@ -262,14 +262,14 @@ export function ItemDetailPage() {
                     }}
                     className="app-button full-width"
                 >
-                    delete ⨂
+                    удалить ⨂
                 </button>
             )}
 
             <button
                 onClick={() => navigate(`/items/${item.userLogin}`)}
                 className="app-button full-width">
-                back ←
+                вернуться ←
             </button>
         </div>
     );

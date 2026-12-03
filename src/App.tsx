@@ -17,7 +17,7 @@ function WishListPage() {
 
     const [items, setItems] = useState<ItemBaseInfo[]>([]);
     const [status, setStatus] = useState<string | null>(null);
-    const [sort, setSort] = useState<SortField | undefined>(undefined);
+    const [sort, setSort] = useState<SortField>("CREATE_DATE");
 
     const [login, setLogin] = useState<string | null>(
         localStorage.getItem("login")
@@ -43,13 +43,14 @@ function WishListPage() {
         setLogin(null);
     };
 
-    const loadItems = async (status?: string | null, loginLocal?: string | null, sort?: SortField | undefined) => {
+    const loadItems = async (status?: string | null, loginLocal?: string | null, sort?: SortField | "CREATE_DATE", reserve?: boolean | false) => {
         console.log(loginLocal)
         try {
             const response: GetItems200Response = await api.getItems({
                 userLogin: currentLogin ?? "undefined",
                 statusCode: status ?? "OPEN",
-                showReservedStatus: login != currentLogin && isAuthenticated,
+                showReservedStatus:
+                    (login != currentLogin && isAuthenticated) || (reserve ?? false),
                 sortField: sort
             });
             setItems(response.list ?? []);
@@ -90,56 +91,74 @@ function WishListPage() {
         navigate(`/items/${login}`);
     };
 
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const [showReserved, setShowReserved] = useState(false);
+
     return (
         <div style={{maxWidth: 600, margin: "0 auto", padding: "2rem"}}>
+
             <div className="page-container">
+
+                <div className="navbar">
+
+                    <div className="header-actions">
+                        <button
+                            className="nav-item kebab"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                        >
+                            ⠇
+                        </button>
+
+                        {menuOpen && (
+                            <div className="dropdown-menu">
+
+                                <button className="dropdown-item">
+                                    lang
+                                </button>
+
+                            </div>
+                        )}
+                        <button onClick={handleInfoPage} className="nav-item">
+                            ⓘ
+                        </button>
+
+                        {isAuthenticated && (
+                            <button onClick={() => {
+                                void handleHome()
+                                void loadItems("OPEN", login);
+                            }} className="nav-item">
+                                HOME 合
+                            </button>
+                        )}
+
+                        {isAuthenticated && (
+                            <button onClick={handleLogout} className="nav-item danger">
+                                LOGOUT
+                            </button>
+                        )}
+
+                        {!isAuthenticated && (
+                            <button onClick={handleLogin} className="nav-item">
+                                LOGIN
+                            </button>
+                        )}
+
+                        {!isAuthenticated && (
+                            <button onClick={handleRegistration} className="nav-item">
+                                REGISTER
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <br/>
                 <h1>Super WishList</h1>
 
                 {isAuthenticated && (
                     <div className="greeting">
-                        <h3>Welcome, {login}!</h3>
+                        <h3>Добро пожаловать, {login}!</h3>
                     </div>
-                )}
-
-                <div className="header-actions">
-                    <button onClick={handleInfoPage} className="app-button">
-                        ABOUT ⓘ
-                    </button>
-
-                    {isAuthenticated && (
-                        <button onClick={() => {
-                            void handleHome()
-                            void loadItems("OPEN", login);
-                        }} className="app-button">
-                            HOME 合
-                        </button>
-                    )}
-
-                    {isAuthenticated && (
-                        <button onClick={handleLogout} className="app-button danger">
-                            LOGOUT ↩
-                        </button>
-                    )}
-
-                    {!isAuthenticated && (
-                        <button onClick={handleLogin} className="app-button">
-                            LOGIN ↪
-                        </button>
-                    )}
-
-                    {!isAuthenticated && (
-                        <button onClick={handleRegistration} className="app-button">
-                            REGISTER ↪
-                        </button>
-                    )}
-                </div>
-
-                {/* Кнопка доступна только авторизованным */}
-                {isAuthenticated && currentLogin == login && (
-                    <button
-                        onClick={() => navigate("/add")} className="app-button-add-item">
-                        ADD NEW ITEM
-                    </button>
                 )}
 
                 {/* Кнопки фильтрации */}
@@ -149,6 +168,7 @@ function WishListPage() {
                             key={s}
                             onClick={() => {
                                 setStatus(s);
+                                setShowReserved(false)
                                 void loadItems(s);
                             }}
                             className="app-button-status-filter"
@@ -162,19 +182,46 @@ function WishListPage() {
 
                 <div className="sort-container">
                     <select
-                        value={sort ?? ""}
+                        value={sort}
                         onChange={(e) => {
-                            const value = e.target.value as SortField | undefined;
+                            const value = e.target.value as SortField;
                             setSort(value);
-                            void loadItems(status, login, value);
+                            void loadItems(status, login, value, showReserved);
                         }}
                         className="app-input full-width"
                     >
-                        <option value="CREATE_DATE">Sort by date</option>
-                        <option value="PRIORITY">Sort by priority</option>
-                        <option value="AMOUNT">Sort by amount</option>
+                        <option value="CREATE_DATE">По дате</option>
+                        <option value="PRIORITY">По приоритету</option>
+                        <option value="AMOUNT">По стоимости</option>
                     </select>
                 </div>
+
+                {isAuthenticated && status!='COMPLETED' && status!='CANCELED' && currentLogin == login && (
+                <div className="sort-container">
+
+                    <label className="checkbox-label">
+                        <input
+                            type="checkbox"
+                            checked={showReserved}
+                            onChange={(e) => {
+                                const value = e.target.checked;
+                                setShowReserved(value);
+                                void loadItems(status, login, sort, value);
+                            }}
+                        />
+                        Показывать резерв
+                    </label>
+                    <br/>
+                </div>
+                )}
+
+                {/* Кнопка доступна только авторизованным */}
+                {isAuthenticated && currentLogin == login && (
+                    <button
+                        onClick={() => navigate("/add")} className="app-button-add-item full-width">
+                        ДОБАВИТЬ ➕
+                    </button>
+                )}
 
                 <ItemList items={items} onItemClick={handleItemClick}/>
             </div>
@@ -200,11 +247,11 @@ function AddItemPage() {
 
     return (
         <div className="page-container">
-            <h1>Add new item</h1>
+            <h1>Новый предмет</h1>
             <AddItemForm onItemAdded={handleItemAdded} api={api}/>
             <div className="status-filter-actions">
                 <button onClick={() => navigate("/items/" + login)} className="app-button">
-                    CANCEL
+                    ОТМЕНА
                 </button>
             </div>
         </div>

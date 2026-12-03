@@ -92,7 +92,7 @@ export function ItemEditPage() {
 
     return (
         <div className="page-container">
-            <h1>Edit item: {item.name}</h1>
+            <h1>Изменить: {item.name}</h1>
             {error && <p style={{ color: "red" }}>{error}</p>}
             <form onSubmit={handleSubmit} className="app-form">
                 <input
@@ -100,13 +100,14 @@ export function ItemEditPage() {
                     type="text"
                     value={form.name}
                     onChange={handleChange}
+                    placeholder="наименование"
                     className="app-input"
                 />
                 <input
                     name="description"
                     type="text"
                     value={form.description}
-                    placeholder="Description"
+                    placeholder="описание"
                     onChange={handleChange}
                     className="app-input"
                 />
@@ -114,7 +115,7 @@ export function ItemEditPage() {
                     name="amount"
                     type="number"
                     value={form.amount}
-                    placeholder="Amount"
+                    placeholder="стоимость"
                     onChange={handleChange}
                     className="app-input"
                 />
@@ -122,7 +123,7 @@ export function ItemEditPage() {
                     name="currency"
                     type="text"
                     value={form.currency}
-                    placeholder="Currency"
+                    placeholder="валюта"
                     onChange={handleChange}
                     className="app-input"
                 />
@@ -130,7 +131,7 @@ export function ItemEditPage() {
                     name="linkToSite"
                     type="text"
                     value={form.linkToSite}
-                    placeholder="Link to site"
+                    placeholder="ссылка на товар"
                     onChange={handleChange}
                     className="app-input"
                 />
@@ -138,12 +139,12 @@ export function ItemEditPage() {
                     name="priority"
                     type="number"
                     value={form.priority}
-                    placeholder="Priority"
+                    placeholder="приоритет"
                     onChange={handleChange}
                     className="app-input"
                 />
                 <button type="submit" className="app-button full-width" disabled={loading}>
-                    {loading ? "Updating..." : "Update"}
+                    {loading ? "Обновляем..." : "Обновить"}
                 </button>
             </form>
         </div>

@@ -57,7 +57,7 @@ export default function AddItemForm({ onItemAdded, api }: Props) {
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                placeholder="item name"
+                placeholder="наименование"
                 required
                 className="app-input"
             />
@@ -65,14 +65,14 @@ export default function AddItemForm({ onItemAdded, api }: Props) {
                 name="description"
                 value={form.description}
                 onChange={handleChange}
-                placeholder="description"
+                placeholder="описание"
                 className="app-input"
             />
             <input
                 name="amount"
                 value={form.amount}
                 onChange={handleChange}
-                placeholder="amount"
+                placeholder="стоимость"
                 type="number"
                 className="app-input"
             />
@@ -80,19 +80,19 @@ export default function AddItemForm({ onItemAdded, api }: Props) {
                 name="currency"
                 value={form.currency}
                 onChange={handleChange}
-                placeholder="currency"
+                placeholder="валюта"
                 className="app-input"
             />
             <input
                 name="linkToSite"
                 value={form.linkToSite}
                 onChange={handleChange}
-                placeholder="item link"
+                placeholder="ссылка на товар"
                 className="app-input"
             />
 
             <div className="form-group">
-                <label htmlFor="priority">Priority:  </label>
+                <label htmlFor="priority">Приоритет:  </label>
                 <input
                     id="priority"
                     name="priority"
@@ -107,7 +107,7 @@ export default function AddItemForm({ onItemAdded, api }: Props) {
             </div>
 
             <button type="submit" disabled={loading} className="app-button-status-filter">
-                {loading ? "Saving..." : "Save"}
+                {loading ? "Добавляем..." : "Добавить"}
             </button>
             {error && <p style={{color: "red"}}>{error}</p>}
         </form>
